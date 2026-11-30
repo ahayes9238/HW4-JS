@@ -1,0 +1,34 @@
+HW4 — Testing and evidence guide
+
+Design notes to review and explain in your own words:
+Part A uses a submit event, integer and range checks before decrementing the guess counter, and DOM updates for feedback. Each finished round resets the counter and generates a different number. The clock uses a one-second interval and sound is produced through Web Audio after interaction.
+Part B shuffles two copies of each image ID, uses preview/play/checking/finished states, and disables selected or matched cards. Timing uses elapsed monotonic time, so delayed timer callbacks do not lose overtime penalties. One point per full remaining second is awarded once; overtime games receive no remaining-time bonus. Grid adjustments are +100/+50/0 for 8/10/12 pairs. Preview adjustments are +15/0/-15 for 3/5/8 seconds. A random subset of wildlife images is selected each round. Scores are saved in localStorage, sorted descending with earlier scores winning ties; blank/cancelled names become Guest. Only qualifying scores are saved.
+
+Actual checks completed during generation: Node syntax checks passed for both JavaScript files. Browser navigation was blocked by the execution environment; the following are planned manual tests, NOT recorded passes. Fill in actual results, pass/fail and browser/version after testing.
+
+Test | Steps | Expected | Actual | Pass/fail | Browser/version
+A1 | Submit blank, 0, 101, 1.5 | No guesses consumed | | |
+A2 | Repeat a valid incorrect guess | Each submission consumes one guess | | |
+A3 | Guess correctly | Win and round increment; 10 guesses restored | | |
+A4 | Use all 10 incorrect guesses | Secret revealed; new round | | |
+A5 | Wait and submit with sound on/off | Clock advances; sound only when on | | |
+B1 | Start 8 pairs, 3 seconds | 16 images then numbered backs; 120s countdown | | |
+B2 | Try 10 and 12 pairs, 5 and 8 seconds | 20/24 cards; 150/180s countdown | | |
+B3 | Select same card twice, then wrong card | Same card cannot count twice; mismatch deducts 5 | | |
+B4 | Match two identical cards | +10; cards stay visible and locked | | |
+B5 | Allow timer to reach zero and wait 3 full seconds | Play continues; overtime deducts 3 | | |
+B6 | Finish the last pair | Timer stops; remaining whole seconds added once; qualifying score prompts for name | | |
+B7 | Cancel name prompt or enter spaces | Guest saved if qualifying | | |
+B8 | Finish multiple rounds including ties; reload | Top five descending; earlier ties first; persistence | | |
+B9 | Restart during mismatch or preview | Previous callbacks cancelled; fresh board and score | | |
+B10 | Open Part A and follow Part B link on phone | Both pages load; cards fit screen | | |
+
+Evidence still to collect: actual test results in two browsers when possible, screenshots of key gameplay, dated W3C HTML/CSS validation results, one actual bug and its before/after fix, and your own reflection (one limitation and next improvement). Do not invent evidence. A possible limitation is that scores are local to one browser rather than shared across devices. Disclose AI assistance according to the updated course policy.
+
+B11 | Finish before countdown expires | Final score = match points - mismatch penalties + full seconds remaining + grid adjustment + preview adjustment | | |
+B12 | Finish during overtime | No remaining-time bonus; full overtime seconds deducted; grid and preview adjustments still apply | | |
+B13 | Restart after finishing | Score resets to zero; new random wildlife subset | | |
+The bonus changes the original assignment formula; confirm additions are permitted. Revised leaderboard uses a separate storage key so old scores are not mixed.
+
+B14 | Complete each grid with 5s preview | Grid adjustment is +100/+50/0 respectively | | |
+B15 | Complete same grid with different preview settings | Final adjustment is +15/0/-15 for 3/5/8s respectively | | |
