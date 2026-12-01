@@ -4,10 +4,10 @@ const board = document.getElementById('board');
 const status = document.getElementById('status');
 const timer = document.getElementById('timer');
 const start = document.getElementById('start');
-const key = 'hw4-memory-scores-v7';
+const key = 'hw4-memory-scores-v8';
 let deck = [], cards = [], selected = [], matched = new Set();
 let phase = 'idle', count = 0, limit = 0, score = 0, overtime = 0, began = 0, previewEnd = 0;
-let ticker, pending, audio;
+let ticker, pending;
 let previewSeconds = 3;
 let scores = [];
 try {
@@ -52,59 +52,6 @@ function shuffle(values) {
     }
     return values;
 }
-function pulse(gain, start, peak, end) {
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(peak, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, end);
-}
-function chirp(time, startFreq, endFreq, peak = 0.035, dur = 0.14) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(startFreq, time);
-    osc.frequency.exponentialRampToValueAtTime(endFreq, time + dur);
-    osc.connect(gain).connect(audio.destination);
-    pulse(gain, time, peak, time + dur);
-    osc.start(time);
-    osc.stop(time + dur);
-}
-function forestThunk(time, startFreq, endFreq, peak = 0.045, dur = 0.16) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(startFreq, time);
-    osc.frequency.exponentialRampToValueAtTime(endFreq, time + dur);
-    osc.connect(gain).connect(audio.destination);
-    pulse(gain, time, peak, time + dur);
-    osc.start(time);
-    osc.stop(time + dur);
-}
-function playCue(kind) {
-    if (!document.getElementById('sound').checked) return;
-    try {
-        const Audio = window.AudioContext || window.webkitAudioContext;
-        if (!Audio) return;
-        audio ||= new Audio();
-        audio.resume().catch(() => {});
-        const t = audio.currentTime;
-        if (kind === 'start') {
-            chirp(t, 900, 1450, 0.03, 0.12);
-            chirp(t + 0.14, 1000, 1650, 0.03, 0.12);
-        } else if (kind === 'match') {
-            chirp(t, 1200, 2000, 0.035, 0.11);
-            chirp(t + 0.10, 1500, 2400, 0.03, 0.10);
-        } else if (kind === 'miss') {
-            forestThunk(t, 240, 130, 0.04, 0.18);
-            forestThunk(t + 0.11, 180, 110, 0.03, 0.20);
-        } else if (kind === 'win') {
-            chirp(t, 1050, 1700, 0.03, 0.11);
-            chirp(t + 0.11, 1350, 2200, 0.03, 0.11);
-            chirp(t + 0.23, 1700, 2650, 0.035, 0.14);
-        }
-    } catch (_) {
-        /* Sound is optional when audio is unavailable. */
-    }
-}
 function showCard(index, face) {
     const button = cards[index];
     button.replaceChildren();
@@ -131,11 +78,11 @@ function stats() {
 }
 function updateTimer(now = performance.now()) {
     if (phase === 'preview') {
-        const left = Math.max(0, Math.ceil((previewEnd - performance.now()) / 1000));
+        const left = Math.max(0, Math.ceil((previewEnd - now) / 1000));
         timer.textContent = `${left}s preview`;
         if (left === 0) {
             phase = 'play';
-            began = performance.now();
+            began = now;
             cards.forEach((_, i) => showCard(i, false));
             setControls();
             status.textContent = 'Find matching pairs!';
@@ -148,10 +95,12 @@ function updateTimer(now = performance.now()) {
     // Use elapsed time so slow timer callbacks do not skip penalties.
     const elapsed = (now - began) / 1000;
     const fullOvertime = Math.max(0, Math.floor(elapsed - limit));
-    score -= fullOvertime - overtime;
-    overtime = fullOvertime;
+    if (fullOvertime !== overtime) {
+        score -= fullOvertime - overtime;
+        overtime = fullOvertime;
+        stats();
+    }
     timer.textContent = elapsed >= limit ? `Overtime +${overtime}s` : `${Math.floor(limit - elapsed)}s`;
-    stats();
 }
 function buildBoard() {
     const body = board.tBodies[0];
@@ -175,8 +124,10 @@ function flip(index) {
     updateTimer();
     selected.push(index);
     showCard(index, true);
-    setControls();
-    if (selected.length < 2) return;
+    if (selected.length < 2) {
+        setControls();
+        return;
+    }
     const [a, b] = selected;
     if (deck[a] === deck[b]) {
         matched.add(a);
@@ -185,14 +136,11 @@ function flip(index) {
         selected = [];
         showCard(a, true);
         showCard(b, true);
-        playCue('match');
-        stats();
         if (matched.size === deck.length) {
             const finishedAt = performance.now();
             updateTimer(finishedAt);
-            // Smaller boards get an offset to balance their lower score ceiling.
-            score += (12 - count) * 25;
-            score += {3: 15, 5: 0, 8: -15}[previewSeconds];
+            // Shorter previews reward the extra difficulty.
+            score += {3: 40, 5: 0, 8: -30}[previewSeconds];
             // Count only full seconds left, and only once.
             score += Math.max(0, Math.floor(limit - (finishedAt - began) / 1000));
             stats();
@@ -203,6 +151,8 @@ function flip(index) {
             playCue('win');
             saveScore();
         } else {
+            playCue('match');
+            stats();
             status.textContent = 'Match! +10 points.';
             setControls();
         }

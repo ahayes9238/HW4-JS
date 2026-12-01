@@ -1,4 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Number Guessing | Game Room</title><link rel="stylesheet" href="style.css"><script src="guessing.js" defer></script></head>
-<body><header><h1>Game Room</h1><nav><a aria-current="page" href="index.html">Number Guessing</a><a href="memory.html">Memory Matching</a></nav></header><main><section class="panel"><p class="eyebrow">PART A</p><h2>Number Guessing</h2><p>Guess the secret whole number between 1 and 100. You have 10 guesses per round.</p><div class="stats"><div>Clock<strong id="clock">--:--:--</strong></div><div>Guesses left<strong id="remaining">10</strong></div><div>Wins<strong id="wins">0</strong></div><div>Rounds finished<strong id="rounds">0</strong></div></div><form id="guess-form" novalidate><label for="guess">Your guess</label><div class="controls"><input id="guess" type="number" min="1" max="100" step="1" required placeholder="1–100"><button type="submit">Guess</button></div></form><p id="feedback" class="feedback" role="status">Enter a number to begin.</p><label class="toggle"><input id="sound" type="checkbox" checked> Nature sound effects</label></section><section class="panel"><h2>Ready for another challenge?</h2><p>Test your memory with a themed wildlife deck and compete for a spot on the local leaderboard.</p><a class="button" href="memory.html">Play Memory Matching</a></section></main><footer>CSC 4370 · Assignment 04</footer></body></html>
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Number Guessing | Game Room
+  </title>
+  <link href="style.css" rel="stylesheet"/>
+  <script defer="" src="sound.js">
+  </script>
+  <script defer="" src="guessing.js">
+  </script>
+ </head>
+ <body>
+  <header>
+   <h1>
+    Game Room
+   </h1>
+   <nav>
+    <a aria-current="page" href="index.html">
+     Number Guessing
+    </a>
+    <a href="memory.html">
+     Memory Matching
+    </a>
+   </nav>
+  </header>
+  <main>
+   <section class="panel">
+    <p class="eyebrow">
+     PART A
+    </p>
+    <h2>
+     Number Guessing
+    </h2>
+    <p>
+     Guess the secret whole number between 1 and 100. You have 10 guesses per round.
+    </p>
+    <div class="stats">
+     <div>
+      Clock
+      <strong id="clock">
+       --:--:--
+      </strong>
+     </div>
+     <div>
+      Guesses left
+      <strong id="remaining">
+       10
+      </strong>
+     </div>
+     <div>
+      Wins
+      <strong id="wins">
+       0
+      </strong>
+     </div>
+     <div>
+      Rounds finished
+      <strong id="rounds">
+       0
+      </strong>
+     </div>
+    </div>
+    <form id="guess-form" novalidate="">
+     <label for="guess">
+      Your guess
+     </label>
+     <div class="controls">
+      <input id="guess" max="100" min="1" placeholder="1–100" required="" step="1" type="number"/>
+      <button type="submit">
+       Guess
+      </button>
+     </div>
+    </form>
+    <p class="feedback" id="feedback" role="status">
+     Enter a number to begin.
+    </p>
+    <label class="toggle">
+     <input checked="" id="sound" type="checkbox"/>
+     Nature sound effects
+    </label>
+   </section>
+   <section class="panel">
+    <h2>
+     Ready for another challenge?
+    </h2>
+    <p>
+     Test your memory with a themed wildlife deck and compete for a spot on the local leaderboard.
+    </p>
+    <a class="button" href="memory.html">
+     Play Memory Matching
+    </a>
+   </section>
+  </main>
+  <footer>
+   CSC 4370 · Assignment 04
+  </footer>
+ </body>
+</html>
